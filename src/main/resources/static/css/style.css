@@ -1,0 +1,23 @@
+.container2{
+    margin-left:10%;
+    display:none;
+
+}
+
+.preview{
+    height: 300px;
+    width: 300px;
+}
+
+.container1{
+    margin-left:10%;
+
+}
+.code{
+    height: 500px;
+
+    overflow: scroll;
+    border: 3px solid red;
+    padding: 3px;
+    border-radius: 10px;
+}

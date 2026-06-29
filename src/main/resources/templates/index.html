@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AES-GCM Tool</title>
+    <link rel="icon" href="image\logo.png" >
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="css\style.css">
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-dark bg-primary px-3">
+        <img src="image\logo.png" alt="logo" width="40" height="40" class="d-inline-block align-text-top ms-0 rounded">
+        <a class="navbar-brand" href="#" style="width: fit-content">Cryptify</a>
+
+        <!-- Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                Menu
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+
+                <li>
+                    <a class="dropdown-item" href="#">Home</a>
+                </li>
+
+                <li>
+                    <button class="dropdown-item" onclick="message_enc()">Message Encryption</button>
+                </li>
+
+                <li>
+                    <button class="dropdown-item" onclick="image_enc()">Image Encryption</button>
+                </li>
+                <li>
+                    <a  class="dropdown-item" href="/doc" target="_blank">Documentation</a>
+                </li>
+
+            </ul>
+        </div>
+
+    </nav>
+</header>
+<div class="container1 card shadow-lg shadow-primary py-3 px-3 h-75 w-75 mt-3">
+    <h2 class="card-header text-center bg-primary mt-3">Text Encryption</h2>
+    <form action="#" th:action="@{/process}" method="post" class="card-body">
+        <label for="messageData" class="form-label">Message (Plain Text OR Base64 Ciphertext):</label>
+        <input class="form-control" type="text" id="messageData" name="messageData" required />
+
+        <label for="keyValue" class="form-label">Secret Key (Password):</label>
+        <input class="form-control" type="password"  id="keyValue" name="keyValue" required />
+
+        <label class="form-label" for="saltValue">Salt Value:</label>
+        <input class="form-control" type="text" id="saltValue" name="saltValue" required />
+
+        <label class="form-label" for="ivValue">Initialization Vector (IV):</label>
+        <input class="form-control" type="text" id="ivValue" name="ivValue" required />
+
+        <div class="button-group mt-3">
+            <button  type="submit" name="action" value="encrypt" class="btn-encrypt btn btn-secondary">Encrypt Text</button>
+            <button type="submit" name="action" value="decrypt" class="btn-decrypt btn btn-secondary">Decrypt Text</button>
+        </div>
+    </form>
+
+    <div th:if="${textResultData != null}" class="results ">
+        <h3>Operation: <span th:text="${textAction}"></span></h3>
+        <div class="result-item">
+            <strong th:text="${textResultLabel}"></strong>
+            <code th:text="${textResultData}"></code>
+        </div>
+    </div>
+    <div th:if="${textError != null}" class="error">
+        <strong>Error:</strong> <span th:text="${textError}"></span>
+    </div>
+</div>
+
+<div class="container2 card shadow-lg shadow-primary py-3 px-3 h-75 w-75 mt-3 ">
+    <h2 class="card-header text-center bg-primary mt-3">Image Encryption</h2>
+    <form class="card-body" action="#" th:action="@{/process-image}" method="post" enctype="multipart/form-data">
+        <label class="form-label" for="imageFile">File (Image to encrypt OR .txt with Base64 to decrypt):</label>
+        <input class="form-control" type="file" id="imageFile" name="imageFile" required />
+
+        <label class="form-label" for="keyValue2">Secret Key (Password):</label>
+        <input class="form-control" type="password" id="keyValue2" name="keyValue" required />
+
+        <label class="form-label"  for="saltValue2">Salt Value:</label>
+        <input class="form-control" type="text" id="saltValue2" name="saltValue" required />
+
+        <label class="form-label" for="ivValue2">Initialization Vector (IV):</label>
+        <input class="form-control" type="text" id="ivValue2" name="ivValue" required />
+
+        <div class="button-group mt-3">
+            <button type="submit" name="action" value="encrypt" class="btn-encrypt btn btn-secondary">Encrypt Image</button>
+            <button type="submit" name="action" value="decrypt" class="btn-decrypt btn btn-secondary ">Decrypt Image</button>
+        </div>
+    </form>
+
+    <div th:if="${encryptedFileBase64 != null}" class="results ">
+        <h3>Operation: <span th:text="${imageAction}"></span></h3>
+        <p>Copy this Base64 data and save it in a <code>.txt</code> file to decrypt it later:</p>
+        <p th:text="${encryptedFileBase64}" class="code" id="code"></p>
+        <button class="btn btn-primary" onclick="downloadTextFile()">Download Text file</button>
+    </div>
+
+    <div th:if="${decryptedImageBase64 != null}" class="results ">
+        <h3>Operation: <span th:text="${imageAction}"></span></h3>
+        <p>Successfully decrypted image:</p>
+        <img class="preview " th:src="${decryptedImageBase64}" alt="Decrypted Image" /><br><br>
+        <a class="btn btn-primary" th:href="${decryptedImageBase64}" download="image.png">save</a>
+    </div>
+
+    <div th:if="${imageError != null}" class="error">
+        <strong>Error:</strong> <span th:text="${imageError}"></span>
+    </div>
+</div>
+
+</body>
+<script>
+    function message_enc(){
+        document.querySelectorAll(".container1").forEach(el => el.style.display = "block");
+        document.querySelectorAll(".container2").forEach(el => el.style.display = "none");
+    }
+    function image_enc(){
+        document.querySelectorAll(".container1").forEach(el => el.style.display = "none");
+        document.querySelectorAll(".container2").forEach(el => el.style.display = "block");
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.location.pathname === "/process-image") {
+            document.querySelectorAll(".container1").forEach(el => el.style.display = "none");
+            document.querySelectorAll(".container2").forEach(el => el.style.display = "block");        }
+    });
+    function downloadTextFile() {
+
+        const content = document.getElementById("code").innerText;
+        const blob = new Blob([content], { type: "text/plain" });
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "my-file.txt";
+
+        link.click(); // Triggers download
+        URL.revokeObjectURL(link.href); // Free up browser memory cache
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+</html>
